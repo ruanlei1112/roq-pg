@@ -199,10 +199,8 @@ def get_chi2_matrix(input_df, verbose=False):
     return chi2_matrix, chi2_matrix_inv
 
 def extractSampleInfo(schema_name, SAMPLE_SIZE, max_num_queries = 1000000, encFileID = "_id"):
-    schema_name=schema_name.upper()
-
     with open("conn_str", "r") as conn_str_f:
-        conn_str = conn_str_f.read()
+        conn_str = conn_str_f.read().strip()
     table_dict = load_db_schema(schema_name,conn_str)
 
     internal_dir = './internal/'

@@ -1,12 +1,11 @@
 import os
 import pandas as pd
-from util.db_util import *
+from util.db_util import get_card_sel, load_db_schema, pg_explain
 from util.util import load_input_queries
 
 def baseSelectivityGen(schema_name,max_num_queries=1000000,encFileID='_id'):
-    schema_name=schema_name.upper()
     with open("conn_str", "r") as conn_str_f:
-        conn_str = conn_str_f.read()
+        conn_str = conn_str_f.read().strip()
     
     internalPath = './internal/'
     opt_plan_path = './temp/'
@@ -29,15 +28,31 @@ def baseSelectivityGen(schema_name,max_num_queries=1000000,encFileID='_id'):
         print(sql)
         
         # generate explain
-        _,_,_=db2_explain(schema_name,sql,query_id,opt_plan_path=opt_plan_path,gen_exp_output=False,gen_guideline=False, return_cost=False,cmd_verbose=True, conn_str=conn_str)
+        _, _, _ = pg_explain(
+            schema_name,
+            sql,
+            query_id,
+            opt_plan_path=opt_plan_path,
+            gen_exp_output=False,
+            gen_guideline=False,
+            return_cost=False,
+            cmd_verbose=True,
+            conn_str=conn_str,
+        )
         #get base table cardinality and selectivity from local predicates 
         res = get_card_sel(conn_str)
         print(res)
         
-        for idx in range(len(res)):
-            row = res.iloc[idx]
-            sel_df.loc[query_id,'.'.join([schema_name,row.INPUT_OBJECT])] = row.SELECTIVITY
-            card_df.loc[query_id,'.'.join([schema_name,row.INPUT_OBJECT])] = row.OUTPUT_CARD
+        for row in res:
+            relation_name = row["relation_name"]
+            if relation_name is None or "Scan" not in (row["node_type"] or ""):
+                continue
+            table_name = "{}.{}".format(schema_name, relation_name)
+            output_card = row["actual_cardinality"]
+            if output_card is None:
+                output_card = row["plan_rows"]
+            sel_df.loc[query_id, table_name] = row["selectivity"]
+            card_df.loc[query_id, table_name] = output_card
 
         query_counter+=1
         if query_counter >= max_num_queries:

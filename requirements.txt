@@ -30,7 +30,7 @@ googleapis-common-protos==1.63.0
 grpcio==1.62.1
 h11==0.14.0
 httptools==0.6.1
-ibm_db==3.2.3
+psycopg2-binary==2.9.12
 idna==3.6
 ipykernel==6.29.3
 ipython==8.22.2

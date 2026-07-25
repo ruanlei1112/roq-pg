@@ -11,7 +11,7 @@ def get_db_stats(
         ):
 
     with open("conn_str", "r") as conn_str_f:
-        conn_str = conn_str_f.read()
+        conn_str = conn_str_f.read().strip()
     table_dict = load_db_schema(schema_name,conn_str)
     tables = list(table_dict.keys())
 

@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "connection_string": "host=127.0.0.1 port=5432 dbname=imdb user=postgres password=CHANGE_ME",
+  "join_order_file": "/tmp/Athena_join_order_plans.txt",
+  "max_candidate_plans": 64,
+  "deduplicate_plans": true,
+  "load_pg_hint_plan": true
+}

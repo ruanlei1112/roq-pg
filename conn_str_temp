@@ -1,1 +1,1 @@
-DATABASE=TPCDS;HOSTNAME=localhost;PORT=50000;PROTOCOL=TCPIP;UID=db2inst1;PWD=*****;
+host=127.0.0.1 port=5432 dbname=tpcds user=postgres password=*****
